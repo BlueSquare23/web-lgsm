@@ -1,3 +1,4 @@
+from app.interface.use_cases import verify_user_totp
 from datetime import timedelta
 
 from werkzeug.security import check_password_hash
@@ -86,7 +87,7 @@ def login():
             flash("Please setup two factor authentication!", category="success")
             return redirect(url_for("auth.two_factor_setup"))
 
-        if not user.verify_totp(otp_code):
+        if not verify_user_totp(user.id, otp_code):
             add_failed_blocklist(ip)
             flash("Invalid otp 2fa code!", category="error")
             return render_template("login.html", user=current_user, form=form), 403

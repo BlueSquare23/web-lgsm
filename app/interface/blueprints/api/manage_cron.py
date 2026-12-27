@@ -11,7 +11,7 @@ from app.interface.forms import ValidateID
 
 from . import api
 
-from app.interface.use_cases import check_user_access, list_cron_jobs, update_cron_job, delete_cron_job, log_audit_event
+from app.interface.use_cases import check_user_access, list_cron_jobs, update_cron_job, delete_cron_job, log_audit_event, getboolean_config
 
 ######### API Cron Manager #########
 
@@ -76,9 +76,13 @@ class ManageCron(Resource):
             return {'Error':'Invalid cron schedule'}, 400
 
         if command == 'send':
+            if not getboolean_config("settings", "send_cmd"):
+                return {'error':'send command disabled'}, 403
             command = f"send {custom}"
 
         if command == 'custom':
+            if not getboolean_config("settings", "allow_custom_jobs"):
+                return {'error':'allow custom jobs disabled'}, 403
             command = f"custom: {custom}"
 
         job = {

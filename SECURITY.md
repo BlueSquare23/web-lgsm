@@ -5,11 +5,10 @@
 These are the currently supported version of the project that will receive
 security fixes.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.10.0  | :white_check_mark: |
-| 1.9.2   | :white_check_mark: |
-| < 1.9.1 | :x:                |
+| Version  | Supported          |
+| -------  | ------------------ |
+| 1.10.2   | :white_check_mark: |
+| < 1.10.1 | :x:                |
 
 ## Reporting a Vulnerability
 

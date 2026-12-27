@@ -325,26 +325,55 @@ def test_manage_cron_post_custom_command(authed_client, add_mock_server, test_va
     server_id = get_server_id(test_vars["test_server"])
     with authed_client:
         # Test 'send' command
+        json={
+            "command": "send",
+            "custom": "say Hello",
+            "schedule": "* * * * *"
+        }
+
         response = authed_client.post(
             f"/api/cron/{server_id}",
-            json={
-                "command": "send",
-                "custom": "say Hello",
-                "schedule": "* * * * *"
-            }
+            json=json
+        )
+        assert response.status_code == 403
+        assert response.content_type == "application/json"
+        data = response.get_json()
+        assert "send command disabled" in data["error"]
+
+        edit_main_conf("settings", "send_cmd", True)
+        response = authed_client.post(
+            f"/api/cron/{server_id}",
+            json=json
         )
         assert response.status_code == 201
+        assert response.content_type == "application/json"
+        data = response.get_json()
+        assert "job updated" in data["success"]
 
         # Test 'custom' command
+        json={
+            "command": "custom",
+            "custom": "special_command",
+            "schedule": "* * * * *"
+        }
         response = authed_client.post(
             f"/api/cron/{server_id}",
-            json={
-                "command": "custom",
-                "custom": "special_command",
-                "schedule": "* * * * *"
-            }
+            json=json
+        )
+        assert response.status_code == 403
+        assert response.content_type == "application/json"
+        data = response.get_json()
+        assert "allow custom jobs disabled" in data["error"]
+
+        edit_main_conf("settings", "allow_custom_jobs", True)
+        response = authed_client.post(
+            f"/api/cron/{server_id}",
+            json=json
         )
         assert response.status_code == 201
+        assert response.content_type == "application/json"
+        data = response.get_json()
+        assert "job updated" in data["success"]
 
 
 def test_manage_cron_delete_job(authed_client, add_mock_server, test_vars, add_mock_cron_job):
